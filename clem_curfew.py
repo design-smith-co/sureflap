@@ -55,6 +55,11 @@ def call(method, path, token=None, body=None):
         return json.loads(r.read() or b"{}")
 
 
+def simple(name):
+    """Lowercase letters/digits only, so 'clem 🤎' matches 'Clem'."""
+    return "".join(c for c in (name or "").lower() if c.isalnum())
+
+
 def parse(hhmm):
     h, m = hhmm.split(":")
     return time(int(h), int(m))
@@ -84,7 +89,7 @@ def main():
             print(f"pet     id={p['id']:<8} tag={p.get('tag_id')}  {p.get('name')}")
         return
 
-    pet = next((p for p in pets if p.get("name", "").lower() == pet_name.lower()), None)
+    pet = next((p for p in pets if simple(p.get("name")) == simple(pet_name)), None)
     if not pet:
         sys.exit(f"No pet called {pet_name!r}. Found: {[p.get('name') for p in pets]}")
 
