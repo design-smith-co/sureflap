@@ -2,13 +2,10 @@ name: Clem curfew
 
 on:
   schedule:
-    # GitHub cron is UTC. These four runs cover 08:00 and 21:30 London time
-    # in both GMT and BST; the script decides from local time, so the
-    # "wrong-season" run is a harmless no-op.
-    - cron: "0 7 * * *"
-    - cron: "0 8 * * *"
-    - cron: "30 20 * * *"
-    - cron: "30 21 * * *"
+    # GitHub often delays or skips scheduled runs, so run every 30 minutes
+    # (off the busy :00 slot). The script sets Clem's state from London time,
+    # so every run either fixes a missed change or does nothing.
+    - cron: "7,37 * * * *"
   workflow_dispatch: {}
 
 jobs:
