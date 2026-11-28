@@ -1,0 +1,28 @@
+name: Clem curfew
+
+on:
+  schedule:
+    # GitHub cron is UTC. These four runs cover 08:00 and 21:30 London time
+    # in both GMT and BST; the script decides from local time, so the
+    # "wrong-season" run is a harmless no-op.
+    - cron: "0 7 * * *"
+    - cron: "0 8 * * *"
+    - cron: "30 20 * * *"
+    - cron: "30 21 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python clem_curfew.py
+        env:
+          SURE_EMAIL: ${{ secrets.SURE_EMAIL }}
+          SURE_PASSWORD: ${{ secrets.SURE_PASSWORD }}
+          PET_NAME: Clem
+          OUT_FROM: "08:00"
+          IN_FROM: "21:30"
